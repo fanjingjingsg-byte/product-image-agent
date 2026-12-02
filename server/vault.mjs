@@ -23,7 +23,9 @@ export async function configure(token) {
 }
 
 export async function getToken() {
-  const [master, encrypted] = await Promise.all([readFile(masterFile), readFile(vault)]);
+  const [master, encrypted] = process.env.VERCEL || process.env.DIFY_CREDENTIAL
+    ? [Buffer.from(process.env.STUDIO_MASTER_KEY || '', 'base64'), Buffer.from(process.env.DIFY_CREDENTIAL || '', 'base64')]
+    : await Promise.all([readFile(masterFile), readFile(vault)]);
   const decipher = createDecipheriv('aes-256-gcm', master, encrypted.subarray(0, 12));
   decipher.setAuthTag(encrypted.subarray(12, 28));
   return Buffer.concat([decipher.update(encrypted.subarray(28)), decipher.final()]).toString();

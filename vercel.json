@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build-cloud.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/generate.mjs": { "maxDuration": 300 },
+    "api/image.mjs": { "maxDuration": 60 }
+  },
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "same-origin" },
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; worker-src blob: 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'" }
+    ]
+  }]
+}

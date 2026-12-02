@@ -10,7 +10,7 @@
 <div class="field"><label for="scene">场景类型</label><div class="select"><select id="scene"><option>两种都要</option><option>纯商品展示场景</option><option>人机交互场景</option></select></div></div>
 <div class="count-row"><label>生成数量</label><div class="stepper"><button type="button" id="minus" aria-label="减少一张">−</button><output id="count">2 张</output><button type="button" id="plus" aria-label="增加一张">+</button></div></div>
 <div class="field note"><label for="prompt">拍摄要求 <small>选填</small></label><textarea id="prompt" maxlength="2000" rows="2" placeholder="例如：自然侧光，背景干净，保留商品质感"></textarea></div>
-</fieldset><div class="action"><p role="alert" id="error" hidden></p><button class="generate" id="generate" type="submit"><span class="icon" data-icon="spark"></span><span id="button-label">生成</span></button></div></form>
+</fieldset><div class="action"><div id="cloud-access" class="field" hidden><label for="access-code">生成访问码</label><input id="access-code" type="password" autocomplete="off" maxlength="160" placeholder="输入站点所有者提供的访问码"></div><p role="alert" id="error" hidden></p><button class="generate" id="generate" type="submit"><span class="icon" data-icon="spark"></span><span id="button-label">生成</span></button></div></form>
 <section class="panel preview"><div class="panel-head"><h2><span class="icon" data-icon="frame"></span>取景台</h2><span id="preview-status" class="status">待生成</span></div>
 <div class="stage" id="stage"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><div id="stage-images"></div></div>
 <div class="strip"><div class="strip-label"><span class="icon" data-icon="film"></span><strong>底片栏</strong><span id="film-count"></span></div><div id="film" class="film"></div></div></section></div>

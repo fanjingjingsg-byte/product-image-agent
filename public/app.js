@@ -17,6 +17,9 @@ for (const icon of document.querySelectorAll('[data-icon]')) {
   icon.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[icon.dataset.icon]+'"/></svg>';
 }
 
+const hosted = document.documentElement.hasAttribute('data-hosted');
+$('cloud-access').hidden = !hosted;
+
 const samples = [
   {src:'/reference.jpg', label:'商品原图'},
   {src:'/sample-1.png', label:'纯商品展示', downloadable:true},
@@ -31,8 +34,8 @@ const error = message => { $('error').textContent = message; $('error').hidden =
 
 function download(item, label) {
   const a = el('a',label);
-  a.href = item.src + '?download';
-  a.download = item.src.split('/').pop();
+  a.href = item.filename ? item.src : item.src + '?download';
+  a.download = item.filename || item.src.split('/').pop();
   return a;
 }
 function zoom(item) {
@@ -86,7 +89,7 @@ async function loadSamples() {
   selected = 1;
   showFilm();
 }
-loadSamples().catch(() => {});
+if (!hosted) loadSamples().catch(() => {});
 
 function controls() {
   $('settings').disabled = busy;
@@ -189,6 +192,7 @@ $('form').onsubmit = async e=>{
   e.preventDefault();
   if(busy || preparing) return;
   if(!file){ error('请先上传一张商品图。');$('file').focus();return; }
+  if(hosted && !$('access-code').value.trim()){error('请输入生成访问码');$('access-code').focus();return;}
   busy=true;controls();error('');
   const scene=$('scene').value, prompt=$('prompt').value.trim();
   const turn=addTurn([ratio,scene,count+' 张',prompt].filter(Boolean).join(' · '));
@@ -199,7 +203,9 @@ $('form').onsubmit = async e=>{
   try {
     const body=new FormData();
     for(const [k,v] of Object.entries({file,ratio,scene,count,prompt,conversation:conversation||''})) body.append(k,v);
-    const r=await fetch('/api/generate',{method:'POST',headers:{'X-Studio':'generate'},body});
+    const headers={'X-Studio':'generate'};
+    if(hosted) headers['X-Studio-Access']=$('access-code').value.trim();
+    const r=await fetch('/api/generate',{method:'POST',headers,body});
     if(!r.ok) throw new Error(await r.text());
     let pending='';
     const reader=r.body.getReader(), decoder=new TextDecoder();
@@ -214,8 +220,16 @@ $('form').onsubmit = async e=>{
         const event=JSON.parse(line);
         if(event.error) throw new Error(event.error);
         if(event.step){step=event.step;tick();status(step);turn.message.textContent=step;turn.list.append(el('li',step));}
-        if(event.image && validResults.test(event.image)){
+        if(event.image){
           const item={src:event.image,label:'成片 '+film.length,downloadable:true};
+          if(hosted && /^\/api\/image\?ticket=[A-Za-z0-9_-]+$/.test(event.image)){
+            const response=await fetch(event.image);
+            if(!response.ok) throw new Error('成片读取失败，请重新生成');
+            const blob=await response.blob();
+            if(!['image/png','image/jpeg','image/webp'].includes(blob.type)) throw new Error('成片格式无效');
+            item.src=URL.createObjectURL(blob);
+            item.filename='商品图-'+turnNumber+'-'+film.length+'.'+blob.type.split('/')[1];
+          } else if(!validResults.test(event.image)) throw new Error('成片地址无效');
           film.push(item);selected=-1;showFilm();
           const a=download(item,'下载'+item.label);a.className='conversation-download';turn.links.append(a);
         }

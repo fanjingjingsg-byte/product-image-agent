@@ -38,3 +38,9 @@ npm start
 ## 许可证
 
 原创代码使用 [MIT 许可证](LICENSE)。HEIC 解码依赖 heic-to 1.3.0，使用 LGPL-3.0。[第三方许可说明](licenses/heic-to.txt)
+
+## Vercel 托管
+
+导入本仓库即可使用仓库中的 Vercel 构建配置。为生产环境设置三个 Sensitive 变量：`STUDIO_ACCESS_CODE` 为随机生成访问码，`STUDIO_MASTER_KEY` 为 Base64 编码的 32 字节随机密钥，`DIFY_CREDENTIAL` 为用这个主密钥加密的 Dify 凭据（AES-256-GCM，Base64 编码的 12 字节 IV、16 字节认证标签和密文依次拼接）。修改生产变量后需重新部署。请在可信环境生成并保存这些值。
+
+线上页面可分享，生成接口在每次调用 Dify 前验证访问码。生成进度通过流式响应显示。成片经绑定当前会话的短时链接传送至浏览器，下载按钮在当前页面有效，离开前请保存。部署包仅包含应用文件，示例照片与本地凭据保留在本机。

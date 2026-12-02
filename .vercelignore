@@ -1,0 +1,10 @@
+.git
+.local
+.env*
+node_modules
+dist
+public/reference.jpg
+public/sample-*.png
+public/heic.js
+*.key
+*.enc

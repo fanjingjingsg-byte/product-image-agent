@@ -59,7 +59,7 @@ export function imageType(bytes) {
   return null;
 }
 
-export async function cacheImage(link, signal) {
+export async function readImage(link, signal) {
   let url = new URL(link, 'https://api.dify.ai');
   for (let hop = 0; hop < 4; hop++) {
     const allowed = ['dify.ai', ...(process.env.IMAGE_CDN_HOSTS || '').split(',').filter(Boolean)];
@@ -83,15 +83,20 @@ export async function cacheImage(link, signal) {
     const bytes = Buffer.concat(chunks);
     const ext = imageType(bytes);
     if (!ext) throw new Error('出图服务返回的文件无法识别为图片');
-    const name = randomUUID() + '.' + ext;
-    await mkdir(resultsDir, {recursive: true, mode: 0o700});
-    await writeFile(new URL(name, resultsDir), bytes, {mode: 0o600});
-    return '/results/' + name;
+    return { bytes, ext };
   }
   throw new Error('成片下载地址重定向过多');
 }
 
-export async function generate({file, ratio, scene, count, prompt, conversation, user}, emit, signal) {
+async function cacheImage(link, signal) {
+  const { bytes, ext } = await readImage(link, signal);
+  const name = randomUUID() + '.' + ext;
+  await mkdir(resultsDir, {recursive: true, mode: 0o700});
+  await writeFile(new URL(name, resultsDir), bytes, {mode: 0o600});
+  return '/results/' + name;
+}
+
+export async function generate({file, ratio, scene, count, prompt, conversation, user}, emit, signal, saveImage = cacheImage) {
   emit({step: '正在上传商品照'});
   const form = new FormData();
   form.set('file', file, file.name);
@@ -129,7 +134,7 @@ export async function generate({file, ratio, scene, count, prompt, conversation,
   emit({step:'正在保存成片'});
   const images = [];
   for (const link of links.slice(0,count)) {
-    const src = await cacheImage(link,signal);
+    const src = await saveImage(link,signal);
     images.push(src);
     emit({image:src});
   }

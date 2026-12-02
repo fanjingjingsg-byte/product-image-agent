@@ -8,3 +8,5 @@ public/sample-1.png
 public/sample-2.png
 *.key
 *.enc
+.vercel/
+dist/
