@@ -1,0 +1,16 @@
+{
+  "name": "product-image-agent",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "configure": "node scripts/configure.mjs"
+  },
+  "dependencies": {
+    "heic-to": "1.3.0"
+  }
+}

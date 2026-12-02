@@ -1,0 +1,10 @@
+.local/
+.env*
+.DS_Store
+node_modules/
+public/heic.js
+public/reference.jpg
+public/sample-1.png
+public/sample-2.png
+*.key
+*.enc
