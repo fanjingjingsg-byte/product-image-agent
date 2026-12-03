@@ -17,6 +17,9 @@ for (const icon of document.querySelectorAll('[data-icon]')) {
   icon.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[icon.dataset.icon]+'"/></svg>';
 }
 
+const pages = document.documentElement.hasAttribute('data-pages');
+const apiOrigin = pages ? 'https://product-image-agent-five.vercel.app' : '';
+let pagesSession = '';
 const hosted = document.documentElement.hasAttribute('data-hosted');
 $('cloud-access').hidden = !hosted;
 
@@ -124,7 +127,7 @@ async function compress(input) {
   let photo=input, img;
   try { img=await decode(photo); } catch {
     if (!/\.hei[cf]$/i.test(photo.name) && !/hei[cf]/i.test(photo.type)) throw new Error('这个文件无法读取，请选择商品照片');
-    const {heicTo}=await import('./heic.js');
+    const {heicTo}=await import(pages ? apiOrigin+'/heic.js' : './heic.js');
     photo=await heicTo({blob:input,type:'image/jpeg',quality:.94});
     img=await decode(photo);
   }
@@ -205,8 +208,10 @@ $('form').onsubmit = async e=>{
     for(const [k,v] of Object.entries({file,ratio,scene,count,prompt,conversation:conversation||''})) body.append(k,v);
     const headers={'X-Studio':'generate'};
     if(hosted) headers['X-Studio-Access']=$('access-code').value.trim();
-    const r=await fetch('/api/generate',{method:'POST',headers,body});
+    if (pagesSession) headers['X-Studio-Session']=pagesSession;
+    const r=await fetch(apiOrigin+'/api/generate',{method:'POST',headers,body});
     if(!r.ok) throw new Error(await r.text());
+    if (pages) pagesSession = r.headers.get('X-Studio-Session') || pagesSession;
     let pending='';
     const reader=r.body.getReader(), decoder=new TextDecoder();
     while(true) {
@@ -223,7 +228,7 @@ $('form').onsubmit = async e=>{
         if(event.image){
           const item={src:event.image,label:'成片 '+film.length,downloadable:true};
           if(hosted && /^\/api\/image\?ticket=[A-Za-z0-9_-]+$/.test(event.image)){
-            const response=await fetch(event.image);
+            const response=await fetch(apiOrigin+event.image,pages ? {headers:{'X-Studio-Session':pagesSession}} : {});
             if(!response.ok) throw new Error('成片读取失败，请重新生成');
             const blob=await response.blob();
             if(!['image/png','image/jpeg','image/webp'].includes(blob.type)) throw new Error('成片格式无效');
