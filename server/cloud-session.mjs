@@ -1,3 +1,4 @@
+import { isPages } from './pages-origin.mjs';
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes, timingSafeEqual } from 'node:crypto';
 
 function key() {
@@ -25,6 +26,7 @@ export function unseal(token, type) {
 }
 
 export function session(request) {
+  if (isPages(request)) return unseal(request.headers.get('x-studio-session'), 'pages-user')?.user;
   const cookie = (request.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-studio=([A-Za-z0-9_-]+)/);
   return unseal(cookie?.[1], 'user')?.user;
 }

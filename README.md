@@ -44,3 +44,7 @@ npm start
 导入本仓库即可使用仓库中的 Vercel 构建配置。为生产环境设置三个 Sensitive 变量：`STUDIO_ACCESS_CODE` 为随机生成访问码，`STUDIO_MASTER_KEY` 为 Base64 编码的 32 字节随机密钥，`DIFY_CREDENTIAL` 为用这个主密钥加密的 Dify 凭据（AES-256-GCM，Base64 编码的 12 字节 IV、16 字节认证标签和密文依次拼接）。修改生产变量后需重新部署。请在可信环境生成并保存这些值。
 
 线上页面可分享，生成接口在每次调用 Dify 前验证访问码。生成进度通过流式响应显示。成片经绑定当前会话的短时链接传送至浏览器，下载按钮在当前页面有效，离开前请保存。部署包仅包含应用文件，示例照片与本地凭据保留在本机。
+
+## GitHub Pages
+
+[Pages 工作台](https://fanjingjingsg-byte.github.io/product-image-agent/) 和 [Vercel 工作台](https://product-image-agent-five.vercel.app/) 共享生产生成接口和访问码。Pages 在当前页面内存中保存短期会话，支持浏览器关闭第三方 Cookie 的情况。发布前运行 `node scripts/build-cloud.mjs --pages`，将 `dist-pages/` 中的静态文件发布到 `gh-pages` 分支根目录。GitHub Pages 的发布源选择该分支和 `/ (root)`。

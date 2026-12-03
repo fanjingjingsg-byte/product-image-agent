@@ -1,11 +1,13 @@
+import { isPages, preflight, withPages } from '../server/pages-origin.mjs';
 import { randomUUID } from 'node:crypto';
 import { generate, imageType, ratios, scenes } from '../server/dify.mjs';
 import { authorized, seal, session } from '../server/cloud-session.mjs';
 
-export async function POST(request) {
+export const OPTIONS = preflight;
+export const POST = withPages(async function generateImages(request) {
   if (!authorized(request)) return new Response('访问码无效，请重新输入', {status:401});
   const origin = request.headers.get('origin');
-  if ((origin && origin !== new URL(request.url).origin) || request.headers.get('x-studio') !== 'generate') {
+  if ((origin && origin !== new URL(request.url).origin && !isPages(request)) || request.headers.get('x-studio') !== 'generate') {
     return new Response('请求来源无效', {status:403});
   }
   if (!request.headers.get('content-type')?.startsWith('multipart/form-data')) return new Response('请选择商品图片', {status:415});
@@ -23,7 +25,10 @@ export async function POST(request) {
   const user = prior || randomUUID();
   const conversation = prior && /^[a-f\d-]{36}$/.test(form.get('conversation') || '') ? form.get('conversation') : null;
   const headers = {'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
-  if (!prior) headers['Set-Cookie'] = '__Host-studio='+seal({type:'user',user},86400000)+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400';
+  if (!prior) {
+    if (isPages(request)) headers['X-Studio-Session'] = seal({type:'pages-user',user},86400000);
+    else headers['Set-Cookie'] = '__Host-studio='+seal({type:'user',user},86400000)+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400';
+  }
   const abort = new AbortController();
   const signal = AbortSignal.any([abort.signal,request.signal,AbortSignal.timeout(285000)]);
   const encoder = new TextEncoder();
@@ -40,4 +45,4 @@ export async function POST(request) {
     cancel() { abort.abort(); }
   });
   return new Response(stream,{headers});
-}
+});

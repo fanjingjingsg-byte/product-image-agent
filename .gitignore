@@ -10,3 +10,4 @@ public/sample-2.png
 *.enc
 .vercel/
 dist/
+dist-pages/
